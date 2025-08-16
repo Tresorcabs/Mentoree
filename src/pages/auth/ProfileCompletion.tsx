@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 // Components
 import Stepper from '@/components/ui/Stepper'
@@ -10,7 +10,7 @@ import TagInput from '@/components/ui/TagInput'
 
 // Icons and images
 import { User, BookOpen, Briefcase, Upload, Camera, FileText, GraduationCap, Target, Heart } from "lucide-react";
-import { Icon } from "@iconify/react"
+//import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
 
 interface InputProps {

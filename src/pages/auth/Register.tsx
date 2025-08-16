@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 // Form icons and images
-import { Mail, LockKeyhole, User, MapPin, Users, Eye, EyeOff } from "lucide-react";
+import { Mail, User, MapPin, Users, Eye, EyeOff } from "lucide-react";
 import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
 

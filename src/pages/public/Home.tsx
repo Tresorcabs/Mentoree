@@ -1,12 +1,12 @@
 'use client'
 
 import * as React from 'react'
-import { useState, useEffect } from 'react'
+//import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
 // Icons and images
-import { ArrowRight, Users, Target, BookOpen, Star, CheckCircle2, Play, TrendingUp, Award, MessageCircle, Calendar, Globe, Moon, Sun } from "lucide-react";
-import { Icon } from "@iconify/react"
+import { ArrowRight, Users, Target, BookOpen, Star, CheckCircle2, Play, TrendingUp, Award, MessageCircle, Calendar, Globe} from "lucide-react";
+//import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
