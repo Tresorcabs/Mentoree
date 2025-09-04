@@ -7,13 +7,16 @@ import PublicRoute from './routes/PublicRoute';
 import Login from './pages/auth/Login';
 import Home from './pages/public/Home';
 import NotFound from './pages/NotFound';
-import Dashboard from './pages/mentor/Dashboard';
+//import HomeDashboard from './pages/Dashboard/HomeDashboard';
 import Register from './pages/auth/Register';
 import ProfileCompletion from './pages/auth/ProfileCompletion';
 import EmailVerification from './pages/auth/EmailVerification';
 import Mentors from './pages/public/Mentors';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
+import UserProfile from './pages/public/userProfile';
+import DashboardLayout from './pages/dashboard/layout';
+import Page from './pages/dashboard/page';
 
 function App() {
 
@@ -25,7 +28,9 @@ function App() {
           <Route path="/" element={<PublicRoute><Home /></PublicRoute>} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-          <Route path="/profile-completion" element={<PublicRoute><ProfileCompletion /></PublicRoute>} />
+          <Route path="/profile-completion" element={<PrivateRoute/>} >
+            <Route index element={<ProfileCompletion />} />
+          </Route>
           <Route path="/email-verification" element={<PublicRoute><EmailVerification /></PublicRoute>} />
           <Route path="/mentors" element={<PublicRoute><Mentors /></PublicRoute>} />
           <Route path="/about" element={<PublicRoute><About /></PublicRoute>} />
@@ -33,7 +38,14 @@ function App() {
           <Route path='/home' element={<PublicRoute><Home /></PublicRoute>} />
 
           {/** Routes privées : dispo avec authentification */}
-          <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+          
+          <Route element={<PrivateRoute/>} >
+            <Route  path="/dashboard" element={<DashboardLayout />} >
+              <Route index element={<Page/>}/>
+            </Route>
+
+            <Route path="/profile" element={<UserProfile />} />
+          </Route>
 
           {/** Route non trouvée */}
           <Route path="*" element={<NotFound />} />

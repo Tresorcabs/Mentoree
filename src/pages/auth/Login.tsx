@@ -8,18 +8,21 @@ import {
   import { Mail, LockKeyhole} from "lucide-react";
   import { Icon } from "@iconify/react"
   import FormImage from "@/assets/Mentorship-login.jpg"
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { login } from '@/api/dataService';
 
 interface InputProps {
   label?: string;
   placeholder?: string;
   icon?: React.ReactNode;
   type?: string;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   [key: string]: any;
 }
 
 const AppInput = (props: InputProps) => {
-  const { label, placeholder, icon, type, ...rest } = props;
+  const { label, placeholder, icon, type, value, onChange, ...rest } = props;
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
 
@@ -41,11 +44,13 @@ const AppInput = (props: InputProps) => {
       <div className="relative w-full">
         <input
           type={type}
-          className="peer relative z-10 border focus:border-2 transition-all duration-200 ease-in-out focus:border-primary h-13 w-full rounded-md bg-[var(--color-surface)] px-4 font-medium outline-none drop-shadow-sm placeholder:font-medium"
+          className="peer relative z-10 border border-primary focus:border-2 transition-all duration-200 ease-in-out focus:border-primary h-13 w-full rounded-md bg-[var(--color-surface)] px-4 font-medium outline-none drop-shadow-sm placeholder:font-medium"
           placeholder={placeholder}
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
+          value={value}
+          onChange={onChange}
           {...rest}
         />
         {isHovering && (
@@ -117,6 +122,29 @@ const Page = () => {
     }
   ];
 
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
+    const navigate = useNavigate();
+
+    // Fonction pour le login
+    const handleLogin = async (e: React.FormEvent) => {
+      e.preventDefault();
+      try {
+        const response = await login(email, password);
+        console.log('Login successful : ' + response);
+        setSuccess("Login successful!");
+        setError(null);
+        // Rediriger ou faire d'autres actions après le login réussi
+        navigate('/dashboard'); // Exemple de redirection vers le tableau de bord
+        return false;
+      } catch (error) {
+        console.error("Error logging in:", error);
+        setError("Failed to login. Please check your credentials.");
+        throw error;
+      }
+    };
   return (
     <div className="min-h-screen w-full bg-background flex items-center justify-center p-4">
       <div className='bg-card border border-primary rounded-xl shadow-xl w-full max-w-6xl flex justify-between min-h-[700px] overflow-hidden'>
@@ -135,8 +163,10 @@ const Page = () => {
               }}
             />
             <div className="form-container w-full max-w-md z-10">
-              <form className='text-center grid gap-6' onSubmit={(e)=>{e.preventDefault();}}>
+              <form className='text-center grid gap-6' onSubmit={handleLogin}>
                 <div className='grid gap-6 mb-4'>
+                  {error && <div className="text-sm text-red-600 py-2 text-center font-semibold bg-red-50 rounded-md">{error}</div>}
+                  {success && <div className="text-sm text-green-600 py-2 text-center font-semibold bg-green-50 rounded-md">{success}</div>}
                   <h1 className='text-4xl lg:text-5xl font-extrabold text-foreground' onClick={(e) => {e.preventDefault()}}>Connexion</h1>
                   <div className="social-container">
                     <div className="flex items-center justify-center">
@@ -164,13 +194,14 @@ const Page = () => {
                 <span className='text-sm text-muted-foreground'>ou utilisez votre compte</span>
               </div>
               <div className='grid gap-6 items-center mb-6'>
-                  <AppInput placeholder="Email" type="email" icon={<Mail />} />
-                  <AppInput placeholder="Password" type="password" icon={<LockKeyhole />} />
+                  <AppInput placeholder="Email" type="email" icon={<Mail />} value={email} onChange={(e) => setEmail(e.target.value)}/>
+                  <AppInput placeholder="Password" type="password" icon={<LockKeyhole />} value={password} onChange={(e) => setPassword(e.target.value)}/>
                 </div>
                 <a href="#" className='font-medium text-sm text-primary hover:font-semibold transition-colors duration-200 mb-6'>Mot de passe oublié ?</a>
                 <div className='flex justify-center'>
-                   <button 
+                  <button 
                     className="group/button relative inline-flex justify-center items-center overflow-hidden rounded-lg bg-primary px-8 py-3 text-sm font-medium text-primary-foreground transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg hover:shadow-primary/25 cursor-pointer min-w-[120px]"
+                    onClick={handleLogin}
                   >
                   <span className="px-4 py-2">Se connecter</span>
                   <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-13deg)_translateX(-100%)] group-hover/button:duration-1000 group-hover/button:[transform:skew(-13deg)_translateX(100%)]">

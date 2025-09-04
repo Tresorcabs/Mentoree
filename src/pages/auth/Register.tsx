@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import { Mail, User, MapPin, Users, Eye, EyeOff } from "lucide-react";
 import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
+import { register } from '@/api/dataService';
 
 interface InputProps {
   label?: string;
@@ -176,8 +177,8 @@ const Page = () => {
   const [mousePosition, setMousePosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    first_name: '',
+    last_name: '',
     username: '',
     email: '',
     password: '',
@@ -187,6 +188,7 @@ const Page = () => {
     acceptTerms: false
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const leftSection = e.currentTarget.getBoundingClientRect();
@@ -206,8 +208,8 @@ const Page = () => {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.firstName.trim()) newErrors.firstName = 'Le prénom est requis';
-    if (!formData.lastName.trim()) newErrors.lastName = 'Le nom est requis';
+    if (!formData.first_name.trim()) newErrors.first_name = 'Le prénom est requis';
+    if (!formData.last_name.trim()) newErrors.last_name = 'Le nom est requis';
     if (!formData.username.trim()) newErrors.username = "Le nom d'utilisateur est requis";
     if (!formData.email.trim()) newErrors.email = "L'email est requis";
     if (!formData.password) newErrors.password = 'Le mot de passe est requis';
@@ -223,12 +225,47 @@ const Page = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const formDataToSend = {
+    first_name: formData.first_name,
+    last_name: formData.last_name,
+    username: formData.username.toLowerCase(), // S'assurer qu'on envoie une minuscule
+    email: formData.email,
+    password: formData.password,
+    role: formData.role,
+    city: formData.city
+  };
+  
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validateForm()) {
+    try{
+          if (validateForm()) {
+      // Handle form submission here
+      const response = await register(formDataToSend);
+      if (response) {
+        localStorage.setItem('token', response.access);
+        localStorage.setItem('refresh', response.refresh);
+      }
       // Redirect to email verification page
       window.location.href = '/email-verification';
       console.log('Form submitted:', formData);
+      // Reset form
+      setFormData({
+        first_name: '',
+        last_name: '',
+        username: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        role: '',
+        city: '',
+        acceptTerms: false
+      });
+    } else {
+      setFormError('Please fill in all the required fields.');
+    }
+    }
+    catch(error){
+      console.log(error);
     }
   };
 
@@ -286,6 +323,7 @@ const Page = () => {
             />
             <div className="form-container w-full max-w-lg z-10 py-8">
               <form className='text-center grid gap-4' onSubmit={handleSubmit}>
+              {formError && <div className="text-sm text-red-600 py-2 text-center font-semibold bg-red-50 rounded-md">{formError}</div>}
                 <div className='grid gap-4 mb-4'>
                   <h1 className='text-3xl lg:text-4xl font-extrabold text-foreground'>Inscription</h1>
                   <div className="social-container">
@@ -317,18 +355,18 @@ const Page = () => {
                       type="text" 
                       icon={<User size={20} />}
                       required
-                      value={formData.firstName}
-                      onChange={(e: { target: { value: string | boolean; }; }) => handleInputChange('firstName', e.target.value)}
-                      error={errors.firstName}
+                      value={formData.first_name}
+                      onChange={(e: { target: { value: string | boolean; }; }) => handleInputChange('first_name', e.target.value)}
+                      error={errors.first_name}
                     />
                     <AppInput 
                       placeholder="Nom *" 
                       type="text" 
                       icon={<User size={20} />}
                       required
-                      value={formData.lastName}
-                      onChange={(e: { target: { value: string | boolean; }; }) => handleInputChange('lastName', e.target.value)}
-                      error={errors.lastName}
+                      value={formData.last_name}
+                      onChange={(e: { target: { value: string | boolean; }; }) => handleInputChange('last_name', e.target.value)}
+                      error={errors.last_name}
                     />
                   </div>
                   

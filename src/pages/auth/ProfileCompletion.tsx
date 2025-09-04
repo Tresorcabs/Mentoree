@@ -8,10 +8,12 @@ import { useNavigate } from 'react-router-dom'
 import Stepper from '@/components/ui/Stepper'
 import TagInput from '@/components/ui/TagInput'
 
+
 // Icons and images
 import { User, BookOpen, Briefcase, Upload, Camera, FileText, GraduationCap, Target, Heart } from "lucide-react";
 //import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
+import { useAuth } from '@/context/AuthContext'
 
 interface InputProps {
   label?: string;
@@ -214,20 +216,22 @@ const FileUpload = ({ label, accept, icon, onFileSelect, required, error }: {
               </p>
             </div>
           ) : (
-            <div className="text-center">
+            <div className="text-center relative">
               <p className="text-sm font-medium text-foreground">
                 Glissez-déposez votre fichier ici
               </p>
-              <p className="text-xs text-muted-foreground">ou cliquez pour parcourir</p>
+              <p className="text-xs text-muted-foreground">ou cliquez ici pour parcourir</p>
+
+              <input
+                type="file"
+                accept={accept}
+                onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+                className="absolute inset-0 w-full  opacity-0 cursor-pointer"
+              />
             </div>
           )}
-          <input
-            type="file"
-            accept={accept}
-            onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          />
         </div>
+        
       </div>
       {error && (
         <p className="text-destructive text-xs mt-1">{error}</p>
@@ -236,13 +240,40 @@ const FileUpload = ({ label, accept, icon, onFileSelect, required, error }: {
   );
 };
 
+const DatePickerInput = ({ label, value, onChange, error }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) => {
+  return (
+    <div className="w-full">
+      <label className='block mb-2 text-sm text-foreground'>{label}</label>
+      <input
+        type="date"
+        value={value}
+        max={new Date().toISOString().split("T")[0]} // Prevent future dates
+        onChange={(e) => onChange(e.target.value)}
+        className={`w-full p-2 border-2 border-border rounded-lg focus:outline-none focus:border-primary ${
+          error ? 'border-destructive' : ''
+        }`}
+      />
+      {error && (
+        <p className="text-destructive text-xs mt-1">{error}</p>
+      )}
+    </div>
+  );  
+}
+
+
 const Page = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
-  const [userRole] = useState('mentor'); // This would come from registration data
+  //const [userRole] = useState('mentor'); // This would come from registration data
   
   const [formData, setFormData] = useState({
-    profilePicture: null as File | null,
+    profile_picture: null as File | null,
+    date_of_birth: '',
     bio: '',
     educationLevel: '',
     expertise: [] as string[],
@@ -296,17 +327,19 @@ const Page = () => {
     navigate('/dashboard');
   };
 
+  const { user } = useAuth();
+
   const renderStep1 = () => (
     <div className="grid gap-6">
-      <h2 className="text-2xl font-bold text-foreground mb-4">Complétez votre profil</h2>
+      <h2 className="text-2xl font-bold text-foreground mb-4">{user?.last_name || 'Utilisateur'}, complétez votre profil</h2>
       
       {/* Profile Picture */}
       <div className="flex flex-col items-center gap-4">
         <div className="relative">
           <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center overflow-hidden">
-            {formData.profilePicture ? (
+            {formData.profile_picture ? (
               <img 
-                src={URL.createObjectURL(formData.profilePicture)} 
+                src={URL.createObjectURL(formData.profile_picture)} 
                 alt="Profile" 
                 className="w-full h-full object-cover"
               />
@@ -319,12 +352,23 @@ const Page = () => {
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => e.target.files?.[0] && handleInputChange('profilePicture', e.target.files[0])}
+              onChange={(e) => e.target.files?.[0] && handleInputChange('profile_picture', e.target.files[0])}
               className="hidden"
             />
           </label>
         </div>
         <p className="text-sm text-muted-foreground">Photo de profil (optionnel)</p>
+      </div>
+
+
+      {/* Date de naissance */}
+      <div className="grid gap-2">
+        <DatePickerInput
+          label="Date de naissance"
+          value={formData.date_of_birth}
+          onChange={(value) => handleInputChange('date_of_birth', value)}
+          error={errors.date_of_birth}
+        />
       </div>
 
       {/* Bio */}
@@ -349,7 +393,7 @@ const Page = () => {
       />
 
       {/* Expertise or Interests based on role */}
-      {userRole === 'mentor' ? (
+      {user?.role === 'mentor' ? (
         <TagInput
           label="Domaines d'expertise"
           placeholder="Ajoutez vos domaines d'expertise..."
@@ -372,7 +416,7 @@ const Page = () => {
       )}
 
       {/* CV Upload for mentees */}
-      {userRole === 'mentee' && (
+      {user?.role === 'mentee' && (
         <FileUpload
           label="CV (optionnel)"
           accept=".pdf,.doc,.docx"
@@ -387,10 +431,10 @@ const Page = () => {
   const renderStep2 = () => (
     <div className="grid gap-6">
       <h2 className="text-2xl font-bold text-foreground mb-4">
-        {userRole === 'mentor' ? 'Questions pour mentors' : 'Questions pour mentorés'}
+        {user?.role === 'mentor' ? 'Questions pour mentors' : 'Questions pour mentorés'}
       </h2>
       
-      {userRole === 'mentor' ? (
+      {user?.role === 'mentor' ? (
         <div className="grid gap-6">
           <AppInput
             label="Quelle est votre expérience professionnelle principale ?"
@@ -441,7 +485,7 @@ const Page = () => {
   );
 
   return (
-    <div className="min-h-screen w-full bg-background flex flex-col">
+    <div className="min-h-screen w-full bg-background flex flex-col gap-16">
       {/* Header with Stepper */}
       <div className="bg-card border-b border-border px-6 py-8">
         <div className="max-w-4xl mx-auto">
@@ -450,10 +494,10 @@ const Page = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center px-4">
+      <div className="flex-1 flex items-center justify-center px-4 mb-16">
         <div className='bg-card border border-border rounded-xl shadow-lg w-full max-w-6xl flex justify-between min-h-[600px] overflow-hidden'>
           <div className='w-full lg:w-1/2 px-6 lg:px-12 flex items-center justify-center relative overflow-hidden'>
-            <div className="form-container w-full max-w-lg z-10 py-8">
+            <div className="form-container w-full max-w-lg z-10 py-8 ">
               {currentStep === 1 ? renderStep1() : renderStep2()}
 
               {/* Action Buttons */}

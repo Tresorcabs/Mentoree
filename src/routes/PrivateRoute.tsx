@@ -1,20 +1,23 @@
-import { Navigate } from "react-router-dom";
+import { Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { HashLoader } from "react-spinners";
 
-const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
+const PrivateRoute = () => {
     const { user, loading } = useAuth();
 
-    if(loading){ //-> si le chargement est en cours
-        return <div>Loading...</div>;
+    if (loading) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+        <HashLoader size={200} color={"#123abc"} loading={true} />
+        </div>
+    );
     }
 
-    if(!user){ //-> si l'utilisateur n'est pas connecté
-        return <Navigate to="/login" />;
+    if (!user) {
+    return <Navigate to="/login" replace />;
     }
-    
-    return <>{children}</>; // -> si l'utilisateur est connecté, on affiche le composant
+
+    return <Outlet />;
 };
 
 export default PrivateRoute;
-
-    

@@ -4,8 +4,17 @@ import api from "@/lib/axios";
 type User = {
     id: string;
     username: string;
+    first_name: string;
+    last_name: string;
+    city: string;
+    phone: string;
+    date_of_birth: string;
+    bio: string;
+    profile_picture: string | null;
+    is_active: boolean;
+    is_profile_complete: boolean;
     email: string;
-    role: "admin" | "mentor" | "mentoree";
+    role: string;
 };
 
 type AuthContextType = {
@@ -24,15 +33,30 @@ export const AuthProvider = ({children}: {children: ReactNode}) => {
     useEffect(() => {
         const fetchUser = async () => {
             try {
-                const response = await api.get("/auth/me");
+                const response = await api.get("/auth/me/");
                 setUser(response.data);
+                console.log("Fetched user:", response.data);
             } catch (error) {
                 console.error("Error fetching user:", error);
             } finally {
                 setLoading(false);
             }
         };
+
+        // Vérifier si le profil de l'utilisateur est complet via la route /profile_complete
+        const checkProfileCompletion = async () => {
+            try {
+                const response = await api.get("/profile/check/");
+                if (response.data && response.data.profile_complete === false) {
+                    window.location.href = "/profile-completion";
+                }
+            } catch (error) {
+                console.error("Error checking profile completion:", error);
+            }
+        }
+
         fetchUser();
+        checkProfileCompletion();
     }, []);
 
     const login = async (email: string, password: string) => {

@@ -1,31 +1,33 @@
-import axios, {type AxiosInstance} from "axios";
+import axios, { type AxiosInstance } from "axios";
 
 const api: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
-  withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-  },
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/",
+  //withCredentials: true,
+  // headers: {
+  //   "Content-Type": "application/json",
+  //   "Accept": "application/json",
+  // },
 });
 
-// Ajout d'un intercepteur pour inclure le token dans les requêtes
+// Intercepteur : ajoute le token dans les headers
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if(token){
-    config.headers.Authorization = "Bearer ${token}"
+  const token = localStorage.getItem("access");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;  // ✅ interpolation corrigée
   }
-  return config
+  return config;
 });
 
-// Intercepteur pour gérer les erreurs globalement
-api.interceptors.response.use((response) => response, (error) => {
-  if(error.response?.status === 401){
-    // Token expiré -> rediriger vers login
-    localStorage.removeItem("token");
-    window.location.href = "/login";
-  }
-  return Promise.reject(error);
-})
+// Gestion des erreurs globales
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 401) {
+//       localStorage.removeItem("access");
+//       window.location.href = "/login";
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 
 export default api;
