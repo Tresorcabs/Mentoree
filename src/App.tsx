@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import PrivateRoute from './routes/PrivateRoute';
 import PublicRoute from './routes/PublicRoute';
+import { Toaster } from './components/ui/sonner';
 
 // Pages
 import Login from './pages/auth/Login';
@@ -17,6 +18,12 @@ import Contact from './pages/public/Contact';
 import UserProfile from './pages/public/userProfile';
 import DashboardLayout from './pages/dashboard/layout';
 import Page from './pages/dashboard/page';
+import DashboardProfile from './pages/dashboard/profile';
+import MentorRequestsPage from './pages/dashboard/MentorRequestsPage';
+import MenteeRequestsPage from './pages/dashboard/MenteeRequestsPage';
+import MyMentorsPage from './pages/dashboard/MyMentorsPage';
+import MyMenteesPage from './pages/dashboard/MyMenteesPage';
+import MentorProfile from './pages/public/MentorProfile';
 
 function App() {
 
@@ -42,14 +49,21 @@ function App() {
           <Route element={<PrivateRoute/>} >
             <Route  path="/dashboard" element={<DashboardLayout />} >
               <Route index element={<Page/>}/>
+              <Route path="profile" element={<DashboardProfile />} />
+              <Route path="mentor-requests" element={<MentorRequestsPage />} />
+              <Route path="mentee-requests" element={<MenteeRequestsPage />} />
+              <Route path="my-mentors" element={<MyMentorsPage />} />
+              <Route path="my-mentees" element={<MyMenteesPage />} />
             </Route>
 
             <Route path="/profile" element={<UserProfile />} />
+            <Route path="/mentors/:id" element={<MentorProfile />} />
           </Route>
 
           {/** Route non trouvée */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <Toaster />
       </Router>
     </AuthProvider>
   )

@@ -1,5 +1,6 @@
 //import { cookies } from "next/headers"
 import { Outlet } from "react-router-dom"
+import { useAuth } from "@/context/AuthContext"
 import {
   SidebarInset,
   SidebarProvider,
@@ -7,6 +8,7 @@ import {
 import { AppSidebar } from "./components/app-sidebar"
 import { SiteHeader } from "./components/site-header"
 import { ActiveThemeProvider } from "./components/active-theme"
+import { HashLoader } from "react-spinners"
 
 export default function DashboardLayout() {
   const defaultOpen = true
@@ -19,13 +21,13 @@ export default function DashboardLayout() {
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
         } as React.CSSProperties
-      }  // <-- Ici, on définit la largeur de la sidebar en fo
+      }  // <-- Ici, on définit la largeur de la sidebar
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar variant="inset" /> {/* Le user sera passé ici aussi si nécessaire */}
       <SidebarInset>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">
-          <Outlet /> {/* <-- c’est ici que Page ou autre sera rendu */}
+        <div className="flex flex-1 flex-col p-6 gap-6">
+          <Outlet /> {/* <-- Les composants enfants auront accès au contexte */}
         </div>
       </SidebarInset>
     </SidebarProvider>

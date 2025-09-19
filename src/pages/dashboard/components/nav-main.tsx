@@ -1,6 +1,7 @@
 "use client"
 
 import { IconCirclePlusFilled, IconMail, type Icon } from "@tabler/icons-react"
+import { useNavigate, useLocation } from "react-router-dom"
 
 import { Button } from "@/registry/new-york-v4/ui/button"
 import {
@@ -20,6 +21,9 @@ export function NavMain({
     icon?: Icon
   }[]
 }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -43,14 +47,27 @@ export function NavMain({
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title}>
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {items.map((item) => {
+            const isActive = location.pathname === item.url
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  tooltip={item.title}
+                  onClick={() => item.url !== "#" && navigate(item.url)}
+                  className={`${
+                    item.url !== "#" ? "cursor-pointer" : ""
+                  } ${
+                    isActive
+                      ? "bg-primary/10 text-primary border-l-2 border-primary"
+                      : "hover:bg-accent hover:text-accent-foreground"
+                  }`}
+                >
+                  {item.icon && <item.icon />}
+                  <span>{item.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

@@ -32,19 +32,49 @@ import { NavDocuments } from "./nav-documents"
 import { NavMain } from "./nav-main"
 import { NavSecondary } from "./nav-secondary"
 import { NavUser } from "./nav-user"
+import { useAuth } from "@/context/AuthContext"
 
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
+const getNavMain = (userRole: string | undefined) => {
+  const commonItems = [
     {
       title: "Dashboard",
       url: "#",
       icon: IconDashboard,
     },
+    {
+      title: "Profile",
+      url: "/dashboard/profile",
+      icon: IconUsers,
+    },
+  ];
+
+  const menteeItems = [
+    {
+      title: "My Requests",
+      url: "/dashboard/mentee-requests",
+      icon: IconListDetails,
+    },
+    {
+      title: "My Mentors",
+      url: "/dashboard/my-mentors",
+      icon: IconUsers,
+    },
+  ];
+
+  const mentorItems = [
+    {
+      title: "Mentor Requests",
+      url: "/dashboard/mentor-requests",
+      icon: IconListDetails,
+    },
+    {
+      title: "My Mentees",
+      url: "/dashboard/my-mentees",
+      icon: IconUsers,
+    },
+  ];
+
+  const additionalItems = [
     {
       title: "Lifecycle",
       url: "#",
@@ -65,7 +95,16 @@ const data = {
       url: "#",
       icon: IconUsers,
     },
-  ],
+  ];
+
+  if (userRole === 'mentor') {
+    return [...commonItems, ...mentorItems, ...additionalItems];
+  } else {
+    return [...commonItems, ...menteeItems, ...additionalItems];
+  }
+};
+
+const data = {
   navClouds: [
     {
       title: "Capture",
@@ -151,6 +190,9 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { user } = useAuth();
+  const navMain = getNavMain(user?.role);
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -169,12 +211,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navMain} />
         <NavDocuments items={data.documents} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   )

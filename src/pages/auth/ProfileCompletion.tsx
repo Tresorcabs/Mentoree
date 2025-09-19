@@ -14,6 +14,7 @@ import { User, BookOpen, Briefcase, Upload, Camera, FileText, GraduationCap, Tar
 //import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
 import { useAuth } from '@/context/AuthContext'
+import {completeProfile} from "@/api/dataService"
 
 interface InputProps {
   label?: string;
@@ -275,13 +276,14 @@ const Page = () => {
     profile_picture: null as File | null,
     date_of_birth: '',
     bio: '',
-    educationLevel: '',
+    education_level: '',
     expertise: [] as string[],
     interests: [] as string[],
     cv: null as File | null,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false)
 
   const steps = [
     { id: 1, title: 'Profil', description: 'Informations personnelles' },
@@ -314,9 +316,25 @@ const Page = () => {
     }
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep === 1) {
-      setCurrentStep(2);
+      // Complete profile after step 1
+      setIsLoading(true)
+      try {
+        const dataToSend = {
+          ...formData,
+        };
+        const response = await completeProfile(dataToSend);
+        console.log('Profile completed successfully :', response);
+        if(response.status === 200){
+          setCurrentStep(2); // Move to step 2 after successful completion
+          setIsLoading(false)
+        }
+      } catch (error) {
+        console.error('Error completing profile :', error);
+        // Stay on step 1 if there's an error
+        return;
+      }
     } else {
       // Navigate to dashboard or next page
       navigate('/dashboard');
@@ -387,7 +405,7 @@ const Page = () => {
         placeholder="Sélectionnez votre niveau d'études"
         icon={<GraduationCap size={20} className='mr-2'/>}
         options={educationLevels}
-        value={formData.educationLevel}
+        value={formData.education_level}
         onChange={(e: { target: { value: any } }) => handleInputChange('educationLevel', e.target.value)}
         error={errors.educationLevel}
       />
@@ -523,7 +541,15 @@ const Page = () => {
                     className="group/button relative inline-flex justify-center items-center overflow-hidden rounded-lg bg-primary px-8 py-3 text-sm font-medium text-primary-foreground transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg hover:shadow-primary/25 cursor-pointer"
                   >
                     <span className="px-2 py-1">
-                      {currentStep === steps.length ? 'Terminer' : 'Suivant'}
+                      
+                      {isLoading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
+                        {currentStep === 1 ? 'Continuer...' : 'Terminer'}
+                      </div>
+                    ) : (
+                      currentStep === 1 ? 'Continuer' : 'Terminer'
+                    )}
                     </span>
                     <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-13deg)_translateX(-100%)] group-hover/button:duration-1000 group-hover/button:[transform:skew(-13deg)_translateX(100%)]">
                       <div className="relative h-full w-8 bg-white/20" />

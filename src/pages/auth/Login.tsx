@@ -154,9 +154,7 @@ const Page = () => {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}>
             <div
-            className={`absolute pointer-events-none w-[500px] h-[500px] bg-gradient-to-r from-purple-300/30 via-blue-300/30 to-pink-300/30 rounded-full blur-3xl transition-opacity duration-200 ${
-                isHovering ? 'opacity-100' : 'opacity-0'
-              }`}
+            className={`absolute pointer-events-none w-[500px] h-[500px] bg-gradient-to-r from-purple-300/30 via-blue-300/30 to-pink-300/30 rounded-full blur-3xl transition-opacity duration-200 opacity-0`}
               style={{
                 transform: `translate(${mousePosition.x - 250}px, ${mousePosition.y - 250}px)`,
                 transition: 'transform 0.1s ease-out'

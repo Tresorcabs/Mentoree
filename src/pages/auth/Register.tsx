@@ -189,6 +189,8 @@ const Page = () => {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const leftSection = e.currentTarget.getBoundingClientRect();
@@ -237,13 +239,19 @@ const Page = () => {
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     try{
-          if (validateForm()) {
+      if (validateForm()) {
       // Handle form submission here
       const response = await register(formDataToSend);
       if (response) {
         localStorage.setItem('token', response.access);
         localStorage.setItem('refresh', response.refresh);
+        setSuccess("Inscription réussie")
+        console.log("Response : " +response)
+      }
+      else{
+        setIsLoading(false);
       }
       // Redirect to email verification page
       window.location.href = '/email-verification';
@@ -262,10 +270,13 @@ const Page = () => {
       });
     } else {
       setFormError('Please fill in all the required fields.');
+      setIsLoading(false);
     }
     }
     catch(error){
-      console.log(error);
+      console.log("Error : " + error);
+      setFormError("Echec : Une erreur s'est produite" + error);
+      setIsLoading(false);
     }
   };
 
@@ -313,9 +324,7 @@ const Page = () => {
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}>
             <div
-              className={`absolute pointer-events-none w-[500px] h-[500px] bg-gradient-to-r from-purple-300/30 via-blue-300/30 to-pink-300/30 rounded-full blur-3xl transition-opacity duration-200 ${
-                isHovering ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`absolute pointer-events-none w-[500px] h-[500px] bg-gradient-to-r from-purple-300/30 via-blue-300/30 to-pink-300/30 rounded-full blur-3xl transition-opacity duration-200 opacity-0`}
               style={{
                 transform: `translate(${mousePosition.x - 250}px, ${mousePosition.y - 250}px)`,
                 transition: 'transform 0.1s ease-out'
@@ -323,8 +332,10 @@ const Page = () => {
             />
             <div className="form-container w-full max-w-lg z-10 py-8">
               <form className='text-center grid gap-4' onSubmit={handleSubmit}>
-              {formError && <div className="text-sm text-red-600 py-2 text-center font-semibold bg-red-50 rounded-md">{formError}</div>}
                 <div className='grid gap-4 mb-4'>
+              {formError && <div className="text-sm text-red-600 py-2 text-center font-semibold bg-red-50 rounded-md">{formError}</div>}
+              {success && <div className="text-sm text-green-600 py-2 text-center font-semibold bg-green-50 rounded-md">{success}</div>}
+
                   <h1 className='text-3xl lg:text-4xl font-extrabold text-foreground'>Inscription</h1>
                   <div className="social-container">
                     <div className="flex items-center justify-center">
@@ -454,9 +465,19 @@ const Page = () => {
                   <button 
                     type="submit"
                     onClick={handleSubmit}
+                    disabled={isLoading}
                     className="group/button relative inline-flex justify-center items-center overflow-hidden rounded-lg bg-primary px-8 py-3 text-sm font-medium text-primary-foreground transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg hover:shadow-primary/25 cursor-pointer min-w-[140px]"
                   >
-                    <span className="px-4 py-2">S'inscrire</span>
+                    <span className="px-4 py-2">
+                    {isLoading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
+                        inscription...
+                      </div>
+                    ) : (
+                      "S'inscrire"
+                    )}
+                    </span>
                     <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-13deg)_translateX(-100%)] group-hover/button:duration-1000 group-hover/button:[transform:skew(-13deg)_translateX(100%)]">
                       <div className="relative h-full w-8 bg-white/20" />
                     </div>
