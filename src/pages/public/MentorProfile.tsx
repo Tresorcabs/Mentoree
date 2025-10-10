@@ -25,6 +25,7 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { MentorshipRequestModal } from '@/components/mentors/MentorshipRequestModal';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/AuthContext';
 import axios from '@/lib/axios';
 import type { Mentor } from '@/components/mentors/MentorCard';
 
@@ -40,11 +41,43 @@ interface MentorReview {
 const MentorProfile = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [mentor, setMentor] = useState<Mentor | null>(null);
   const [reviews, setReviews] = useState<MentorReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [showMentorshipRequestModal, setShowMentorshipRequestModal] = useState(false);
+  const [hasActiveMentorship, setHasActiveMentorship] = useState(false);
+  const [checkingMentorship, setCheckingMentorship] = useState(false);
   const { toast } = useToast();
+
+  // Check for active mentorship with this mentor
+  useEffect(() => {
+    const checkActiveMentorship = async () => {
+      if (!user || user.role !== 'mentee' || !mentor) return;
+
+      try {
+        setCheckingMentorship(true);
+        // Check if there's an accepted mentorship request that hasn't been completed/cancelled
+        const response = await axios.get('/profiles/mentorship-requests/', {
+          params: {
+            mentor: mentor.id,
+            status: 'accepted'
+          }
+        });
+
+        // If there are any accepted requests, the mentee has an active mentorship
+        setHasActiveMentorship(response.data.length > 0);
+      } catch (error) {
+        console.error('Error checking mentorship status:', error);
+        // Default to allowing request if check fails
+        setHasActiveMentorship(false);
+      } finally {
+        setCheckingMentorship(false);
+      }
+    };
+
+    checkActiveMentorship();
+  }, [user, mentor?.id]);
 
   useEffect(() => {
     const fetchMentorDetails = async () => {
@@ -52,6 +85,7 @@ const MentorProfile = () => {
         setLoading(true);
         const response = await axios.get(`/profiles/mentors/${id}/`);
         setMentor(response.data);
+        console.log("Mentor profile data " + response.data.user)
         setReviews(response.data.reviews || []);
         setLoading(false);
       } catch (error) {
@@ -111,7 +145,32 @@ const MentorProfile = () => {
   }
 
   const fullName = `${mentor.user.first_name} ${mentor.user.last_name}`;
+  console.log("data " + mentor.user)
 
+  // Check if user can send a mentorship request
+  const canSendRequest = () => {
+    if (!user) return false;
+
+    // Mentor cannot send request to themselves
+    if (user.role === 'mentor' && user.id === mentor.user.id) {
+      return false;
+    }
+
+    // Mentee cannot send request if they already have active mentorship with this mentor
+    if (user.role === 'mentee' && hasActiveMentorship) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const getRequestButtonText = () => {
+    if (!user) return 'Se connecter pour demander';
+    if (user.role === 'mentor' && user.id === mentor.user.id) return 'C\'est vous';
+    if (user.role === 'mentee' && hasActiveMentorship) return 'Déjà en mentorat';
+    if (checkingMentorship) return 'Vérification...';
+    return 'Demander un mentorat';
+  };
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -145,7 +204,7 @@ const MentorProfile = () => {
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4">
                   <div className="flex items-center gap-1">
                     <MapPin size={16} className="text-primary" />
-                    <span>{mentor.location}</span>
+                    <span>{mentor.user.city}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock size={16} className="text-primary" />
@@ -546,9 +605,10 @@ const MentorProfile = () => {
                 <Button
                   className="w-full"
                   onClick={() => setShowMentorshipRequestModal(true)}
+                  disabled={!canSendRequest() || checkingMentorship}
                 >
                   <Mail className="mr-2 h-4 w-4" />
-                  Demander un mentorat
+                  {getRequestButtonText()}
                 </Button>
               </CardContent>
             </Card>

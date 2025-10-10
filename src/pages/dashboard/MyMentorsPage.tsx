@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import { Separator } from '@/components/ui/separator';
 import axios from '@/lib/axios';
+import { getConversations } from '@/api/messagingService';
 
 interface Mentor {
   id: number;
@@ -107,12 +108,45 @@ const MyMentorsPage = () => {
     navigate(`/mentors/${mentorId}`);
   };
 
-  const handleSendMessage = (mentor: Mentor) => {
-    // This would open a messaging modal or navigate to a messaging page
-    toast({
-      title: 'Fonctionnalité à venir',
-      description: 'La messagerie sera bientôt disponible.',
-    });
+  const handleSendMessage = async (mentor: Mentor) => {
+    try {
+      // Get all conversations
+      const conversations = await getConversations();
+
+      // Find existing conversation with this mentor
+      const existingConversation = conversations.find(conv =>
+        conv.other_user.id === mentor.user.id
+      );
+
+      if (existingConversation) {
+        // Navigate to messaging page with the existing conversation
+        navigate('/dashboard/messages', {
+          state: { selectedConversationId: existingConversation.id }
+        });
+      } else {
+        // Create a new conversation
+        const response = await axios.post('/messaging/conversations/', {
+          other_user_id: mentor.user.id
+        });
+
+        // Navigate to messaging page with the new conversation
+        navigate('/dashboard/messages', {
+          state: { selectedConversationId: response.data.id }
+        });
+
+        toast({
+          title: 'Conversation créée',
+          description: `Vous pouvez maintenant discuter avec ${mentor.user.first_name}.`,
+        });
+      }
+    } catch (error) {
+      console.error('Error handling message:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible d\'ouvrir la conversation.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleScheduleCall = (mentor: Mentor) => {

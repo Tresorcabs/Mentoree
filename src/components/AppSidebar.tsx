@@ -44,7 +44,7 @@ export default function AppSidebar({ activeTab, setActiveTab }: AppSidebarProps)
   const mentorNavItems = [
     { id: "dashboard", label: "Tableau de bord", icon: Home },
     { id: "mentees", label: "Mes mentorés", icon: Users },
-    { id: "sessions", label: "Sessions", icon: Calendar },
+    { id: "meetings", label: "Rendez-vous", icon: Calendar },
     { id: "messages", label: "Messages", icon: MessageSquare, badge: messageCount },
     { id: "resources", label: "Ressources", icon: BookOpen, badge: resourceCount },
     { id: "analytics", label: "Statistiques", icon: BarChart3 },
@@ -54,7 +54,7 @@ export default function AppSidebar({ activeTab, setActiveTab }: AppSidebarProps)
   const menteeNavItems = [
     { id: "dashboard", label: "Tableau de bord", icon: Home },
     { id: "mentor", label: "Mon mentor", icon: UserCheck },
-    { id: "sessions", label: "Mes sessions", icon: Calendar },
+    { id: "meetings", label: "Mes rendez-vous", icon: Calendar },
     { id: "messages", label: "Messages", icon: MessageSquare, badge: messageCount },
     { id: "resources", label: "Ressources", icon: BookOpen, badge: resourceCount },
     { id: "progress", label: "Mes progrès", icon: GraduationCap },

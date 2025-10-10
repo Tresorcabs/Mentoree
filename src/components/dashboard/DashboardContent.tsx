@@ -3,6 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import UserProfile from "@/pages/public/userProfile"
+import MessagingPage from "@/pages/dashboard/MessagingPage"
+import MeetingsPage from "@/pages/dashboard/MeetingsPage"
 import {
   Calendar,
   Users,
@@ -238,10 +240,10 @@ export default function DashboardContent({ activeTab }: DashboardContentProps) {
       return renderPlaceholderContent("Mes mentorés", "Gérez vos relations de mentorat")
     case "mentor":
       return renderPlaceholderContent("Mon mentor", "Votre relation de mentorat")
-    case "sessions":
-      return renderPlaceholderContent("Sessions", "Planifiez et gérez vos sessions")
+    case "meetings":
+      return <MeetingsPage />
     case "messages":
-      return renderPlaceholderContent("Messages", "Communiquez avec votre réseau")
+      return <MessagingPage />
     case "resources":
       return renderPlaceholderContent("Ressources", "Accédez aux ressources d'apprentissage")
     case "analytics":

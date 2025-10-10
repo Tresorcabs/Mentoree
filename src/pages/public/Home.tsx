@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-//import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
 // Icons and images
@@ -10,6 +10,15 @@ import { ArrowRight, Users, Target, BookOpen, Star, CheckCircle2, Play, Trending
 import FormImage from "@/assets/Mentorship-login.jpg"
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import api from '@/lib/axios'
+
+interface HomeMentor {
+  name: string;
+  role: string;
+  expertise: string[];
+  image: string;
+  rating: number;
+}
 
 const AnimatedButton = ({ children, variant = 'primary', className = '', size = 'default', ...props }: {
   children: React.ReactNode;
@@ -164,6 +173,54 @@ const ServiceCard = ({ icon, title, description }: {
 };
 
 const Home = () => {
+  const [mentors, setMentors] = useState<HomeMentor[]>([]);
+
+  useEffect(() => {
+    const fetchMentors = async () => {
+      try {
+        const response = await api.get('/profiles/mentors/');
+        const data = response.data;
+        // Take only first 9 mentors for the home page
+        const mentorsData: HomeMentor[] = (data.results || data).slice(0, 9).map((mentor: any) => ({
+          name: `${mentor.user.first_name} ${mentor.user.last_name}`,
+          role: mentor.user.bio || 'Mentor',
+          expertise: mentor.expertise || [],
+          image: mentor.user.profile_picture || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+          rating: mentor.average_rating ? Math.floor(mentor.average_rating) : 4
+        }));
+        setMentors(mentorsData);
+      } catch (error) {
+        console.error('Error fetching mentors:', error);
+        // Fallback to hardcoded data if API fails
+        setMentors([
+          {
+            name: "Marie Dubois",
+            role: "Senior Developer",
+            expertise: ["React", "Node.js", "TypeScript"],
+            image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+            rating: 5
+          },
+          {
+            name: "Jean Kamga",
+            role: "Product Manager",
+            expertise: ["Strategy", "Leadership", "Agile"],
+            image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+            rating: 5
+          },
+          {
+            name: "Sarah Chen",
+            role: "UX Designer",
+            expertise: ["Design", "Figma", "Research"],
+            image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+            rating: 4
+          }
+        ]);
+      }
+    };
+
+    fetchMentors();
+  }, []);
+
   const stats = [
     {
       icon: <Users className="text-primary" size={24} />,
@@ -191,71 +248,6 @@ const Home = () => {
     }
   ];
 
-  const mentors = [
-    {
-      name: "Marie Dubois",
-      role: "Senior Developer",
-      expertise: ["React", "Node.js", "TypeScript"],
-      image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    },
-    {
-      name: "Jean Kamga",
-      role: "Product Manager",
-      expertise: ["Strategy", "Leadership", "Agile"],
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    },
-    {
-      name: "Sarah Chen",
-      role: "UX Designer",
-      expertise: ["Design", "Figma", "Research"],
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
-      rating: 4
-    },
-    {
-      name: "Paul Nkomo",
-      role: "Data Scientist",
-      expertise: ["Python", "ML", "Analytics"],
-      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    },
-    {
-      name: "Aminata Diallo",
-      role: "Marketing Director",
-      expertise: ["Digital Marketing", "Brand Strategy", "SEO"],
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    },
-    {
-      name: "David Mbarga",
-      role: "Software Architect",
-      expertise: ["Cloud", "Microservices", "DevOps"],
-      image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face",
-      rating: 4
-    },
-    {
-      name: "Fatima Ouedraogo",
-      role: "Finance Manager",
-      expertise: ["Investment", "Budget", "Analysis"],
-      image: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    },
-    {
-      name: "Alexandre Tagne",
-      role: "Startup Founder",
-      expertise: ["Entrepreneurship", "Fundraising", "Innovation"],
-      image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop&crop=face",
-      rating: 4
-    },
-    {
-      name: "Nadège Fotso",
-      role: "HR Director",
-      expertise: ["Recruitment", "Team Building", "Leadership"],
-      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop&crop=face",
-      rating: 5
-    }
-  ];
 
   const services = [
     {
@@ -411,7 +403,14 @@ const Home = () => {
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {mentors.map((mentor, index) => (
-              <MentorCard key={index} {...mentor} />
+              <MentorCard
+                key={index}
+                name={mentor.name}
+                role={mentor.role}
+                expertise={mentor.expertise}
+                image={mentor.image}
+                rating={mentor.rating}
+              />
             ))}
           </div>
 

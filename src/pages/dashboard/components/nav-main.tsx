@@ -4,6 +4,7 @@ import { IconCirclePlusFilled, IconMail, type Icon } from "@tabler/icons-react"
 import { useNavigate, useLocation } from "react-router-dom"
 
 import { Button } from "@/registry/new-york-v4/ui/button"
+import { Badge } from "@/registry/new-york-v4/ui/badge"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -19,6 +20,7 @@ export function NavMain({
     title: string
     url: string
     icon?: Icon
+    badge?: number
   }[]
 }) {
   const navigate = useNavigate()
@@ -64,6 +66,11 @@ export function NavMain({
                 >
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
+                  {item.badge && item.badge > 0 && (
+                    <Badge variant="destructive" className="ml-auto text-xs">
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </Badge>
+                  )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )

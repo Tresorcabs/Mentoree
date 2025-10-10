@@ -14,7 +14,7 @@ import { User, BookOpen, Briefcase, Upload, Camera, FileText, GraduationCap, Tar
 //import { Icon } from "@iconify/react"
 import FormImage from "@/assets/Mentorship-login.jpg"
 import { useAuth } from '@/context/AuthContext'
-import {completeProfile} from "@/api/dataService"
+import {completeProfile, updateMentorProfile, updateMenteeProfile} from "@/api/dataService"
 
 interface InputProps {
   label?: string;
@@ -280,6 +280,15 @@ const Page = () => {
     expertise: [] as string[],
     interests: [] as string[],
     cv: null as File | null,
+    // Step 2 fields
+    professional_experience: '',
+    years_of_experience: '',
+    motivation: '',
+    weekly_availability: '',
+    career_goals: '',
+    mentoring_areas: '',
+    mentor_expectations: '',
+    session_availability: '',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -335,9 +344,34 @@ const Page = () => {
         // Stay on step 1 if there's an error
         return;
       }
-    } else {
-      // Navigate to dashboard or next page
-      navigate('/dashboard');
+    } else if (currentStep === 2) {
+      // Save step 2 data
+      setIsLoading(true)
+      try {
+        if (user?.role === 'mentor') {
+          const mentorData = {
+            years_of_experience: parseInt(formData.years_of_experience) || 0,
+            certifications: formData.professional_experience,
+            availability: formData.weekly_availability,
+          };
+          await updateMentorProfile(mentorData);
+        } else {
+          // For mentees, update mentee profile with additional info
+          const menteeData = {
+            goals: formData.career_goals,
+            skills: formData.mentoring_areas,
+          };
+          await updateMenteeProfile(menteeData);
+        }
+        console.log('Step 2 data saved successfully');
+        navigate('/dashboard');
+      } catch (error) {
+        console.error('Error saving step 2 data :', error);
+        // Stay on step 2 if there's an error
+        setIsLoading(false)
+        return;
+      }
+      setIsLoading(false)
     }
   };
 
@@ -458,21 +492,29 @@ const Page = () => {
             label="Quelle est votre expérience professionnelle principale ?"
             placeholder="Décrivez votre parcours professionnel..."
             icon={<Briefcase size={20} />}
+            value={formData.professional_experience}
+            onChange={(e: { target: { value: any } }) => handleInputChange('professional_experience', e.target.value)}
           />
           <AppInput
             label="Combien d'années d'expérience avez-vous dans votre domaine ?"
             placeholder="Ex: 5 ans en développement web..."
             icon={<Target size={20} />}
+            value={formData.years_of_experience}
+            onChange={(e: { target: { value: any } }) => handleInputChange('years_of_experience', e.target.value)}
           />
           <AppInput
             label="Qu'est-ce qui vous motive à devenir mentor ?"
             placeholder="Partagez votre motivation..."
             icon={<Heart size={20} />}
+            value={formData.motivation}
+            onChange={(e: { target: { value: any } }) => handleInputChange('motivation', e.target.value)}
           />
           <AppInput
             label="Combien de temps pouvez-vous consacrer au mentoring par semaine ?"
             placeholder="Ex: 2-3 heures par semaine..."
             icon={<BookOpen size={20} />}
+            value={formData.weekly_availability}
+            onChange={(e: { target: { value: any } }) => handleInputChange('weekly_availability', e.target.value)}
           />
         </div>
       ) : (
@@ -481,21 +523,29 @@ const Page = () => {
             label="Quels sont vos objectifs de carrière ?"
             placeholder="Décrivez vos aspirations professionnelles..."
             icon={<Target size={20} />}
+            value={formData.career_goals}
+            onChange={(e: { target: { value: any } }) => handleInputChange('career_goals', e.target.value)}
           />
           <AppInput
             label="Dans quels domaines souhaitez-vous être mentoré ?"
             placeholder="Ex: développement de carrière, compétences techniques..."
             icon={<BookOpen size={20} />}
+            value={formData.mentoring_areas}
+            onChange={(e: { target: { value: any } }) => handleInputChange('mentoring_areas', e.target.value)}
           />
           <AppInput
             label="Qu'attendez-vous de votre mentor ?"
             placeholder="Décrivez vos attentes..."
             icon={<Heart size={20} />}
+            value={formData.mentor_expectations}
+            onChange={(e: { target: { value: any } }) => handleInputChange('mentor_expectations', e.target.value)}
           />
           <AppInput
             label="Quelle est votre disponibilité pour les sessions de mentoring ?"
             placeholder="Ex: weekends, soirées..."
             icon={<Briefcase size={20} />}
+            value={formData.session_availability}
+            onChange={(e: { target: { value: any } }) => handleInputChange('session_availability', e.target.value)}
           />
         </div>
       )}

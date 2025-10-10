@@ -30,7 +30,7 @@ const HomeDashboard = () => {
                                 {activeTab === "profile" && "Mon Profil"}
                                 {activeTab === "mentees" && "Mes mentorés"}
                                 {activeTab === "mentor" && "Mon mentor"}
-                                {activeTab === "sessions" && "Sessions"}
+                                {activeTab === "meetings" && (user?.role === "mentor" ? "Rendez-vous" : "Mes rendez-vous")}
                                 {activeTab === "messages" && "Messages"}
                                 {activeTab === "resources" && "Ressources"}
                                 {activeTab === "analytics" && "Statistiques"}

@@ -1,17 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Star, MapPin, Clock } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/context/AuthContext';
+import axios from '@/lib/axios';
 
 export interface Mentor {
   id: number;
   user: {
+    id: string;
     username: string;
     first_name: string;
     last_name: string;
     profile_picture: string;
     bio: string;
+    city: string;
   };
   expertise: string[] | null;
   years_of_experience: number;
@@ -49,6 +53,39 @@ export const MentorCard: React.FC<MentorCardProps> = ({
   onViewProfile,
   loading = false
 }) => {
+  const { user } = useAuth();
+  const [hasActiveMentorship, setHasActiveMentorship] = useState(false);
+  const [checkingMentorship, setCheckingMentorship] = useState(false);
+
+  // Check for active mentorship with this mentor
+  useEffect(() => {
+    const checkActiveMentorship = async () => {
+      if (!user || user.role !== 'mentee' || !mentor) return;
+
+      try {
+        setCheckingMentorship(true);
+        // Check if there's an accepted mentorship request that hasn't been completed/cancelled
+        const response = await axios.get('/profiles/mentorship-requests/', {
+          params: {
+            mentor: mentor.id,
+            status: 'accepted'
+          }
+        });
+
+        // If there are any accepted requests, the mentee has an active mentorship
+        setHasActiveMentorship(response.data.length > 0);
+      } catch (error) {
+        console.error('Error checking mentorship status:', error);
+        // Default to allowing request if check fails
+        setHasActiveMentorship(false);
+      } finally {
+        setCheckingMentorship(false);
+      }
+    };
+
+    checkActiveMentorship();
+  }, [user, mentor?.id]);
+
   if (loading || !mentor) {
     return (
       <Card className="relative bg-card border-2 border-border rounded-xl p-6">
@@ -79,6 +116,31 @@ export const MentorCard: React.FC<MentorCardProps> = ({
   }
 
   const fullName = `${mentor.user.first_name} ${mentor.user.last_name}`;
+
+  // Check if user can send a mentorship request
+  const canSendRequest = () => {
+    if (!user) return false;
+
+    // Mentor cannot send request to themselves
+    if (user.role === 'mentor' && user.id === mentor.user.id) {
+      return false;
+    }
+
+    // Mentee cannot send request if they already have active mentorship with this mentor
+    if (user.role === 'mentee' && hasActiveMentorship) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const getRequestButtonText = () => {
+    if (!user) return 'Se connecter';
+    if (user.role === 'mentor' && user.id === mentor.user.id) return 'C\'est vous';
+    if (user.role === 'mentee' && hasActiveMentorship) return 'Déjà mentoré';
+    if (checkingMentorship) return 'Vérification...';
+    return 'Envoyer une demande';
+  };
 
   return (
     <Card className="relative bg-card border-2 border-border rounded-xl p-6 transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
@@ -136,7 +198,7 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       <div className="flex items-center gap-4 mb-4 text-sm text-muted-foreground">
         <div className="flex items-center gap-1">
           <MapPin size={14} />
-          <span>{mentor.location}</span>
+          <span>{mentor.user.city}</span>
         </div>
         <div className="flex items-center gap-1">
           <Clock size={14} />
@@ -160,18 +222,19 @@ export const MentorCard: React.FC<MentorCardProps> = ({
       </div>
 
       <CardFooter className="flex gap-2 px-0 pt-4">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           className="flex-1"
           onClick={() => onViewProfile?.(mentor.id)}
         >
           Voir le profil
         </Button>
-        <Button 
+        <Button
           className="flex-1"
           onClick={() => onContact?.(mentor.id)}
+          disabled={!canSendRequest() || checkingMentorship}
         >
-          Envoyer une demande
+          {getRequestButtonText()}
         </Button>
       </CardFooter>
     </Card>

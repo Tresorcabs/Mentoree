@@ -133,6 +133,9 @@ const Header = () => {
             <Link to="/mentors" className="text-muted-foreground hover:text-foreground transition-colors">
               Mentors
             </Link>
+            <Link to="/resources" className="text-muted-foreground hover:text-foreground transition-colors">
+              Ressources
+            </Link>
             <a href="#services" className="text-muted-foreground hover:text-foreground transition-colors">
               Services
             </a>
@@ -190,6 +193,9 @@ const Header = () => {
             <div className="px-2 pt-2 pb-3 space-y-1">
               <Link to="/mentors" onClick={closeMobileMenu} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
                 Mentors
+              </Link>
+              <Link to="/resources" onClick={closeMobileMenu} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                Ressources
               </Link>
               <a href="#services" onClick={closeMobileMenu} className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
                 Services

@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { MentorCard } from '@/components/mentors/MentorCard';
 import { FilterBar } from '@/components/mentors/FilterBar';
+import { MentorshipRequestModal } from '@/components/mentors/MentorshipRequestModal';
 import { useDebounce } from '@/hooks/use-debounce';
 import api from '@/lib/axios';
 
@@ -17,6 +18,7 @@ interface Mentor {
     last_name: string;
     profile_picture: string;
     bio: string;
+    city: string;
   };
   expertise: string[];
   years_of_experience: number;
@@ -43,6 +45,10 @@ const Mentors = () => {
   const [selectedPriceRange, setSelectedPriceRange] = useState('');
   const [selectedExperience, setSelectedExperience] = useState('');
   const [sortBy, setSortBy] = useState('relevance');
+
+  // Modal state
+  const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
+  const [showRequestModal, setShowRequestModal] = useState(false);
 
   // Debounce search term to prevent too many API calls
   const debouncedSearch = useDebounce(searchTerm, 400);
@@ -98,9 +104,11 @@ const Mentors = () => {
   }, [page, debouncedSearch, selectedDomain, selectedCity, selectedPriceRange, selectedExperience, sortBy]);
 
   const handleContactMentor = (mentorId: number) => {
-    // TODO: Open mentorship request modal
-    console.log(`Contacting mentor with ID: ${mentorId}`);
-    
+    const mentor = mentors.find(m => m.id === mentorId);
+    if (mentor) {
+      setSelectedMentor(mentor);
+      setShowRequestModal(true);
+    }
   };
 
   const handleViewProfile = (mentorId: number) => {
@@ -204,6 +212,16 @@ const Mentors = () => {
       </div>
 
       <Footer />
+
+      {/* Mentorship Request Modal */}
+      <MentorshipRequestModal
+        mentor={selectedMentor}
+        isOpen={showRequestModal}
+        onClose={() => {
+          setShowRequestModal(false);
+          setSelectedMentor(null);
+        }}
+      />
     </div>
   );
 };

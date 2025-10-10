@@ -17,6 +17,11 @@ import {
   IconSearch,
   IconSettings,
   IconUsers,
+  IconMessages,
+  IconVideo,
+  IconPlayerPlay,
+  IconTarget,
+  IconBooks,
 } from "@tabler/icons-react"
 
 import {
@@ -33,18 +38,46 @@ import { NavMain } from "./nav-main"
 import { NavSecondary } from "./nav-secondary"
 import { NavUser } from "./nav-user"
 import { useAuth } from "@/context/AuthContext"
+import { getUnreadMessagesCount } from "@/api/messagingService"
+import { useState, useEffect } from "react"
+import { IconRobot } from "@tabler/icons-react"
 
 const getNavMain = (userRole: string | undefined) => {
   const commonItems = [
     {
       title: "Dashboard",
-      url: "#",
+      url: "/dashboard",
       icon: IconDashboard,
+    },
+    {
+      title: "Resources",
+      url: "/dashboard/resources",
+      icon: IconBooks,
     },
     {
       title: "Profile",
       url: "/dashboard/profile",
       icon: IconUsers,
+    },
+    {
+      title: "Sprints",
+      url: "/dashboard/sprints",
+      icon: IconTarget,
+    },
+    {
+      title: "Messages",
+      url: "/dashboard/messages",
+      icon: IconMessages,
+    },
+    {
+      title: "Meetings",
+      url: "/dashboard/meetings",
+      icon: IconVideo,
+    },
+    {
+      title: "Recordings",
+      url: "/dashboard/recordings",
+      icon: IconPlayerPlay,
     },
   ];
 
@@ -76,25 +109,30 @@ const getNavMain = (userRole: string | undefined) => {
 
   const additionalItems = [
     {
-      title: "Lifecycle",
-      url: "#",
-      icon: IconListDetails,
+      title: "AI Assistant",
+      url: "/dashboard/ai-assistant",
+      icon: IconRobot,
     },
-    {
-      title: "Analytics",
-      url: "#",
-      icon: IconChartBar,
-    },
-    {
-      title: "Projects",
-      url: "#",
-      icon: IconFolder,
-    },
-    {
-      title: "Team",
-      url: "#",
-      icon: IconUsers,
-    },
+    // {
+    //   title: "Lifecycle",
+    //   url: "#",
+    //   icon: IconListDetails,
+    // },
+    // {
+    //   title: "Analytics",
+    //   url: "#",
+    //   icon: IconChartBar,
+    // },
+    // {
+    //   title: "Projects",
+    //   url: "#",
+    //   icon: IconFolder,
+    // },
+    // {
+    //   title: "Team",
+    //   url: "#",
+    //   icon: IconUsers,
+    // },
   ];
 
   if (userRole === 'mentor') {
@@ -171,27 +209,57 @@ const data = {
     },
   ],
   documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: IconDatabase,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: IconReport,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: IconFileWord,
-    },
+    // {
+    //   name: "Data Library",
+    //   url: "#",
+    //   icon: IconDatabase,
+    // },
+    // {
+    //   name: "Reports",
+    //   url: "#",
+    //   icon: IconReport,
+    // },
+    // {
+    //   name: "Word Assistant",
+    //   url: "#",
+    //   icon: IconFileWord,
+    // },
   ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
   const navMain = getNavMain(user?.role);
+
+  // Load unread count
+  useEffect(() => {
+    const loadUnreadCount = async () => {
+      try {
+        const data = await getUnreadMessagesCount();
+        setUnreadCount(data.unread_count);
+      } catch (error) {
+        // Silent error
+      }
+    };
+
+    if (user) {
+      loadUnreadCount();
+      const interval = setInterval(loadUnreadCount, 30000); // Update every 30 seconds
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
+  // Update navMain with badge for messages
+  const navMainWithBadge = navMain.map(item => {
+    if (item.title === "Messages") {
+      return {
+        ...item,
+        badge: unreadCount > 0 ? unreadCount : undefined
+      };
+    }
+    return item;
+  });
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -202,7 +270,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <a href="#">
+              <a href="/">
                 <IconInnerShadowTop className="!size-5" />
                 <span className="text-base font-semibold">Mentoree.</span>
               </a>
@@ -211,7 +279,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navMain} />
+        <NavMain items={navMainWithBadge} />
         <NavDocuments items={data.documents} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>

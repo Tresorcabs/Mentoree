@@ -1,3 +1,4 @@
+import React from "react"
 import { useLocation, Link } from "react-router-dom"
 import {
   Breadcrumb,
@@ -35,9 +36,9 @@ export function DashboardBreadcrumb() {
           const name = breadcrumbNameMap[to] || value.charAt(0).toUpperCase() + value.slice(1)
 
           return (
-            <>
+            <React.Fragment key={to}>
               <BreadcrumbSeparator />
-              <BreadcrumbItem key={to}>
+              <BreadcrumbItem>
                 {isLast ? (
                   <BreadcrumbPage>{name}</BreadcrumbPage>
                 ) : (
@@ -46,7 +47,7 @@ export function DashboardBreadcrumb() {
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-            </>
+            </React.Fragment>
           )
         })}
       </BreadcrumbList>

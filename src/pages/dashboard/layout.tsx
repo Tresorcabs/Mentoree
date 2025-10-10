@@ -9,6 +9,7 @@ import { AppSidebar } from "./components/app-sidebar"
 import { SiteHeader } from "./components/site-header"
 import { ActiveThemeProvider } from "./components/active-theme"
 import { HashLoader } from "react-spinners"
+import { FloatingChatButton } from "@/components/messaging/FloatingChatButton"
 
 export default function DashboardLayout() {
   const defaultOpen = true
@@ -30,6 +31,7 @@ export default function DashboardLayout() {
           <Outlet /> {/* <-- Les composants enfants auront accès au contexte */}
         </div>
       </SidebarInset>
+      <FloatingChatButton />
     </SidebarProvider>
     </ActiveThemeProvider>
   )

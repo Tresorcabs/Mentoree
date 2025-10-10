@@ -220,6 +220,20 @@ export const updateMentorProfile = async (mentorData: any) => {
 };
 // ===========================================================================
 
+// Fonction pour mettre à jour le profil mentee ================================
+export const updateMenteeProfile = async (menteeData: any) => {
+  try {
+    const response = await api.patch("profiles/mentee-profile/update/", menteeData);
+    if (response.status === 200) {
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Erreur de mise à jour du profil mentee :", error);
+    throw error;
+  }
+};
+// ===========================================================================
+
 // Fonction pour récupérer les demandes de mentorat pour un mentor ===========
 export const getMentorRequests = async (filters?: { status?: string, search?: string }) => {
   try {
@@ -274,6 +288,34 @@ export const sendMessageToMentee = async (requestId: number, message: string) =>
     }
   } catch (error) {
     console.error("Erreur lors de l'envoi du message :", error);
+    throw error;
+  }
+};
+// ===========================================================================
+
+// Fonction pour récupérer tous les mentors ================================
+export const getMentors = async () => {
+  try {
+    const response = await api.get("mentors/");
+    if (response.status === 200) {
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Erreur lors de la récupération des mentors :", error);
+    throw error;
+  }
+};
+// ===========================================================================
+
+// Fonction pour récupérer tous les mentorés ================================
+export const getMentees = async () => {
+  try {
+    const response = await api.get("mentees/");
+    if (response.status === 200) {
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Erreur lors de la récupération des mentorés :", error);
     throw error;
   }
 };
